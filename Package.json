@@ -5,7 +5,7 @@
   "private": true,
   "description": "Job Searcher mobile app",
   "scripts": {
-    "build": "echo Web app ready"
+    "build": "mkdir -p www && cp index.html www/index.html"
   },
   "dependencies": {
     "@capacitor/core": "^8.0.0"
