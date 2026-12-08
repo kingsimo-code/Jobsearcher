@@ -1,0 +1,600 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173b70">
+<title>Job Searcher</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5fb;
+  color: #17243a;
+}
+
+header {
+  background: #173b70;
+  color: white;
+  text-align: center;
+  padding: 22px 16px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 650px;
+  margin: auto auto 18px;
+}
+
+header h1 { margin: 0; font-size: 27px; }
+header p { margin: 8px 0 0; color: #dce8fa; }
+
+#language {
+  width: auto;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid #ffffff80;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #173b70;
+  font-size: 14px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 16px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 17px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+
+h2 { color: #173b70; margin-top: 0; }
+
+label {
+  display: block;
+  margin: 16px 0 7px;
+  font-weight: bold;
+}
+
+input, select, button {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+input, select {
+  border: 1px solid #b8c6d9;
+  background: white;
+  color: #17243a;
+}
+
+button {
+  margin-top: 18px;
+  border: 0;
+  background: #1765bd;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .6; }
+
+#status {
+  margin-top: 15px;
+  line-height: 1.8;
+  color: #42536a;
+}
+
+.job {
+  background: white;
+  border: 1px solid #dce5f0;
+  border-radius: 13px;
+  padding: 17px;
+  margin: 12px 0;
+}
+
+.job h3 {
+  margin: 0 0 10px;
+  color: #173b70;
+  line-height: 1.5;
+}
+
+.job p {
+  line-height: 1.6;
+  color: #42536a;
+  margin: 7px 0;
+}
+
+.job a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 11px 15px;
+  background: #1765bd;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.source {
+  font-size: 13px;
+  color: #64748b;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="top">
+    <h1>Job Searcher</h1>
+    <select id="language" aria-label="Language">
+      <option value="ar">العربية</option>
+      <option value="fr">Français</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+  <p id="subtitle"></p>
+</header>
+
+<main>
+
+<section class="card">
+  <h2 id="searchTitle"></h2>
+
+  <label id="jobLabel" for="job"></label>
+  <input id="job" type="text">
+
+  <label id="countryLabel" for="country"></label>
+  <select id="country"></select>
+
+  <label id="workLabel" for="workType"></label>
+  <select id="workType"></select>
+
+  <button id="searchButton" onclick="searchJobs()"></button>
+  <div id="status" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2 id="resultsTitle"></h2>
+  <div id="results"></div>
+</section>
+
+<section class="card">
+  <h2 id="aboutTitle"></h2>
+  <p id="aboutText"></p>
+  <p class="source" id="aboutNote"></p>
+</section>
+
+</main>
+
+<footer id="footer"></footer>
+
+<script>
+const translations = {
+  ar: {
+    subtitle: "اكتشف فرص العمل في المغرب والعالم",
+    searchTitle: "ابحث عن وظيفة",
+    jobLabel: "المسمى الوظيفي أو المهارة",
+    jobPlaceholder: "مثلاً: Python Developer",
+    countryLabel: "الدولة",
+    workLabel: "نوع العمل",
+    searchButton: "ابحث عن الوظائف",
+    resultsTitle: "نتائج البحث",
+    aboutTitle: "عن Job Searcher",
+    aboutText: "منصة تجمع فرص العمل من مصادر متعددة وتساعدك على اكتشاف الوظائف المناسبة.",
+    aboutNote: "يتم عرض الوظائف مع رابط الإعلان الأصلي.",
+    footer: "Job Searcher - الإصدار التجريبي",
+    allCountries: "جميع دول العالم",
+    countries: {
+      Morocco: "المغرب",
+      France: "فرنسا",
+      Spain: "إسبانيا",
+      Germany: "ألمانيا",
+      "United Kingdom": "بريطانيا",
+      "United States": "الولايات المتحدة",
+      Canada: "كندا",
+      "United Arab Emirates": "الإمارات",
+      "Saudi Arabia": "السعودية",
+      Netherlands: "هولندا"
+    },
+    workTypes: {
+      all: "جميع أنواع العمل",
+      onsite: "عمل حضوري",
+      remote: "عمل عن بُعد"
+    },
+    initial: "أدخل المسمى الوظيفي واضغط على البحث.",
+    missing: "يرجى كتابة المسمى الوظيفي أولاً.",
+    loading: "جارٍ البحث في مصادر الوظائف...",
+    onsite: "مصادر هذه المرحلة متخصصة في العمل عن بُعد. سنضيف الوظائف الحضورية لاحقاً.",
+    failed: "تعذر الاتصال بمصادر الوظائف. تحقق من الإنترنت وحاول مجدداً.",
+    empty: "لم نعثر على وظائف مطابقة. جرّب كلمة أخرى أو اختر جميع الدول.",
+    found: "عُثر على {n} وظيفة.",
+    partial: " تعذر الاتصال بأحد المصادر.",
+    company: "الشركة",
+    location: "الموقع",
+    source: "المصدر",
+    apply: "عرض الوظيفة والتقديم",
+    unknown: "غير محدد"
+    
+  },
+
+  fr: {
+    subtitle: "Trouvez des offres d'emploi au Maroc et dans le monde",
+    searchTitle: "Rechercher un emploi",
+    jobLabel: "Poste ou compétence",
+    jobPlaceholder: "Exemple : Python Developer",
+    countryLabel: "Pays",
+    workLabel: "Type de travail",
+    searchButton: "Rechercher des emplois",
+    resultsTitle: "Résultats de recherche",
+    aboutTitle: "À propos de Job Searcher",
+    aboutText: "Une plateforme qui rassemble des offres d'emploi provenant de plusieurs sources.",
+    aboutNote: "Chaque offre contient un lien vers l'annonce originale.",
+    footer: "Job Searcher - Version bêta",
+    allCountries: "Tous les pays",
+    countries: {
+      Morocco: "Maroc",
+      France: "France",
+      Spain: "Espagne",
+      Germany: "Allemagne",
+      "United Kingdom": "Royaume-Uni",
+      "United States": "États-Unis",
+      Canada: "Canada",
+      "United Arab Emirates": "Émirats arabes unis",
+      "Saudi Arabia": "Arabie saoudite",
+      Netherlands: "Pays-Bas"
+    },
+    workTypes: {
+      all: "Tous les types",
+      onsite: "Sur site",
+      remote: "À distance"
+    },
+    initial: "Saisissez un poste et lancez la recherche.",
+    missing: "Veuillez saisir un poste.",
+    loading: "Recherche des offres en cours...",
+    onsite: "Les sources actuelles sont spécialisées dans le télétravail. Les offres sur site seront ajoutées ultérieurement.",
+    failed: "Connexion aux sources impossible. Vérifiez votre connexion Internet.",
+    empty: "Aucune offre correspondante. Essayez un autre mot-clé ou tous les pays.",
+    found: "{n} offres trouvées.",
+    partial: " Une source n'a pas répondu.",
+    company: "Entreprise",
+    location: "Lieu",
+    source: "Source",
+    apply: "Voir l'offre et postuler",
+    unknown: "Non précisé"
+  },
+
+  en: {
+    subtitle: "Find job opportunities in Morocco and worldwide",
+    searchTitle: "Find a job",
+    jobLabel: "Job title or skill",
+    jobPlaceholder: "Example: Python Developer",
+    countryLabel: "Country",
+    workLabel: "Work type",
+    searchButton: "Search jobs",
+    resultsTitle: "Search results",
+    aboutTitle: "About Job Searcher",
+    aboutText: "A platform that gathers job opportunities from multiple sources.",
+    aboutNote: "Each listing includes a link to the original job advertisement.",
+    footer: "Job Searcher - Beta version",
+    allCountries: "All countries",
+    countries: {
+      Morocco: "Morocco",
+      France: "France",
+      Spain: "Spain",
+      Germany: "Germany",
+      "United Kingdom": "United Kingdom",
+      "United States": "United States",
+      Canada: "Canada",
+      "United Arab Emirates": "United Arab Emirates",
+      "Saudi Arabia": "Saudi Arabia",
+      Netherlands: "Netherlands"
+    },
+    workTypes: {
+      all: "All work types",
+      onsite: "On-site",
+      remote: "Remote"
+    },
+    initial: "Enter a job title and start searching.",
+    missing: "Please enter a job title first.",
+    loading: "Searching job sources...",
+    onsite: "Current sources specialize in remote jobs. On-site listings will be added later.",
+    failed: "Could not connect to job sources. Check your internet connection.",
+    empty: "No matching jobs found. Try another keyword or select all countries.",
+    found: "{n} jobs found.",
+    partial: " One source could not be reached.",
+    company: "Company",
+    location: "Location",
+    source: "Source",
+    apply: "View job and apply",
+    unknown: "Not specified"
+  }
+};
+
+let currentLanguage = "ar";
+
+const countryCodes = [
+  "Morocco", "Worldwide", "France", "Spain", "Germany",
+  "United Kingdom", "United States", "Canada",
+  "United Arab Emirates", "Saudi Arabia", "Netherlands"
+];
+
+function t(key) {
+  return translations[currentLanguage][key];
+}
+
+function setOptions() {
+  const country = document.getElementById("country");
+  const work = document.getElementById("workType");
+
+  country.replaceChildren();
+
+  countryCodes.forEach(code => {
+    const option = document.createElement("option");
+    option.value = code;
+    option.textContent = code === "Worldwide"
+      ? t("allCountries")
+      : t("countries")[code];
+    country.appendChild(option);
+  });
+
+  country.value = "Morocco";
+
+  work.replaceChildren();
+
+  Object.entries(t("workTypes")).forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    work.appendChild(option);
+  });
+}
+
+function updateLanguage() {
+  currentLanguage = document.getElementById("language").value;
+
+  document.documentElement.lang = currentLanguage;
+  document.documentElement.dir =
+    currentLanguage === "ar" ? "rtl" : "ltr";
+
+  document.getElementById("subtitle").textContent = t("subtitle");
+  document.getElementById("searchTitle").textContent = t("searchTitle");
+  document.getElementById("jobLabel").textContent = t("jobLabel");
+  document.getElementById("countryLabel").textContent = t("countryLabel");
+  document.getElementById("workLabel").textContent = t("workLabel");
+  document.getElementById("searchButton").textContent = t("searchButton");
+  document.getElementById("resultsTitle").textContent = t("resultsTitle");
+  document.getElementById("aboutTitle").textContent = t("aboutTitle");
+  document.getElementById("aboutText").textContent = t("aboutText");
+  document.getElementById("aboutNote").textContent = t("aboutNote");
+  document.getElementById("footer").textContent = t("footer");
+  document.getElementById("job").placeholder = t("jobPlaceholder");
+
+  setOptions();
+
+  resultsBox.textContent = t("initial");
+  statusBox.textContent = "";
+
+  localStorage.setItem("jobsearcher-language", currentLanguage);
+}
+
+const statusBox = document.getElementById("status");
+const resultsBox = document.getElementById("results");
+const searchButton = document.getElementById("searchButton");
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function countryMatches(location, country) {
+  if (country === "Worldwide") return true;
+
+  const text = (location || "").toLowerCase();
+
+  const names = {
+    Morocco: ["morocco", "maroc", "المغرب"],
+    France: ["france"],
+    Spain: ["spain", "españa", "spain"],
+    Germany: ["germany", "deutschland"],
+    "United Kingdom": ["united kingdom", "uk", "england"],
+    "United States": ["united states", "usa", "us"],
+    Canada: ["canada"],
+    "United Arab Emirates": ["united arab emirates", "uae"],
+    "Saudi Arabia": ["saudi arabia"],
+    Netherlands: ["netherlands", "holland"]
+  };
+
+  const terms = names[country] || [country.toLowerCase()];
+
+  return terms.some(term => text.includes(term)) ||
+    text.includes("anywhere") ||
+    text.includes("worldwide");
+}
+
+async function getJobicy(keyword) {
+  const params = new URLSearchParams({
+    count: "50",
+    tag: keyword
+  });
+
+  const response = await fetch(
+    "https://jobicy.com/api/jobs?" + params
+  );
+
+  if (!response.ok) throw new Error("Jobicy error");
+
+  const data = await response.json();
+
+  return (data.jobs || []).map(job => ({
+    id: "jobicy-" + job.id,
+    title: job.jobTitle,
+    company: job.companyName,
+    location: job.jobGeo,
+    url: safeUrl(job.url),
+    source: "Jobicy"
+  }));
+}
+
+async function getRemoteOK(keyword) {
+  const params = new URLSearchParams({ tag: keyword });
+
+  const response = await fetch(
+    "https://remoteok.com/api?" + params
+  );
+
+  if (!response.ok) throw new Error("Remote OK error");
+
+  const data = await response.json();
+
+  return data
+    .filter(job => job.position && job.url)
+    .map(job => ({
+      id: "remoteok-" + job.id,
+      title: job.position,
+      company: job.company,
+      location: job.location,
+      url: safeUrl(job.url),
+      source: "Remote OK"
+    }));
+}
+
+function makeCard(job) {
+  const card = document.createElement("article");
+  card.className = "job";
+
+  const title = document.createElement("h3");
+  title.textContent = job.title || t("unknown");
+
+  const company = document.createElement("p");
+  company.textContent = t("company") + ": " +
+    (job.company || t("unknown"));
+
+  const location = document.createElement("p");
+  location.textContent = t("location") + ": " +
+    (job.location || t("unknown"));
+
+  const source = document.createElement("p");
+  source.className = "source";
+  source.textContent = t("source") + ": " + job.source;
+
+  card.append(title, company, location, source);
+
+  if (job.url) {
+    const link = document.createElement("a");
+    link.href = job.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = t("apply");
+    card.appendChild(link);
+  }
+
+  return card;
+}
+
+async function searchJobs() {
+  const keyword = document.getElementById("job").value.trim();
+  const country = document.getElementById("country").value;
+  const workType = document.getElementById("workType").value;
+
+  if (keyword.length < 2) {
+    statusBox.textContent = t("missing");
+    return;
+  }
+
+  resultsBox.replaceChildren();
+  statusBox.textContent = t("loading");
+  searchButton.disabled = true;
+
+  if (workType === "onsite") {
+    statusBox.textContent = t("onsite");
+    searchButton.disabled = false;
+    return;
+  }
+
+  const requests = await Promise.allSettled([
+    getJobicy(keyword),
+    getRemoteOK(keyword)
+  ]);
+
+  let jobs = [];
+  let failed = 0;
+
+  for (const request of requests) {
+    if (request.status === "fulfilled") {
+      jobs = jobs.concat(request.value);
+    } else {
+      failed++;
+    }
+  }
+
+  const unique = new Map();
+
+  jobs.forEach(job => {
+    if (!job.url) return;
+    if (!countryMatches(job.location, country)) return;
+    unique.set(job.id, job);
+  });
+
+  const finalJobs = [...unique.values()];
+
+  if (finalJobs.length === 0) {
+    statusBox.textContent = failed === 2
+      ? t("failed")
+      : t("empty");
+  } else {
+    statusBox.textContent =
+      t("found").replace("{n}", finalJobs.length) +
+      (failed ? t("partial") : "");
+
+    finalJobs.forEach(job => {
+      resultsBox.appendChild(makeCard(job));
+    });
+  }
+
+  searchButton.disabled = false;
+}
+
+document.getElementById("language").addEventListener(
+  "change",
+  updateLanguage
+);
+
+const savedLanguage =
+  localStorage.getItem("jobsearcher-language");
+
+if (["ar", "fr", "en"].includes(savedLanguage)) {
+  document.getElementById("language").value = savedLanguage;
+}
+
+updateLanguage();
+
+</script>
+</body>
+</html>
