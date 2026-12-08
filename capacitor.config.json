@@ -2,5 +2,5 @@
 {
   "appId": "com.jobsearcher.app",
   "appName": "Job Searcher",
-  "webDir": "."
+  "webDir": "www"
 }
